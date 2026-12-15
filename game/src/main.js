@@ -47,23 +47,10 @@ window.__candlewatch = {
   }),
   measurePixels: (idx) => renderer.measureAllDiffPixels(HOURS_CATALOG[idx ?? game.state.hourIndex]),
   selectHour: (idx, m) => { game.resetHour(idx, m ?? game.state.mode); ui.syncUI(true); renderer.render(game); },
-  spotDiff: (diffIdx, panel = 'right') => {
-    const d = game.currentHour().diffs[diffIdx];
-    const res = game.inspectPoint(panel, d.x, d.y);
-    ui.syncUI(true);
-    renderer.render(game);
-    return res;
-  },
-  missAt: (nx = 0.5, ny = 0.96, panel = 'right') => {
-    const res = game.inspectPoint(panel, nx, ny);
-    ui.syncUI(true);
-    renderer.render(game);
-    return res;
-  },
-  toggleCurtain: () => ui.toggleCurtain(),
-  toggleLoupe: () => ui.toggleLoupe(),
-  triggerRake: () => ui.triggerRake(),
-  triggerHint: () => ui.triggerHint(),
+  spotDiff: (i, p = 'right') => { const d = game.currentHour().diffs[i], r = game.inspectPoint(p, d.x, d.y); ui.syncUI(true); renderer.render(game); return r; },
+  missAt: (nx = 0.5, ny = 0.96, p = 'right') => { const r = game.inspectPoint(p, nx, ny); ui.syncUI(true); renderer.render(game); return r; },
+  toggleCurtain: () => ui.toggleCurtain(), toggleLoupe: () => ui.toggleLoupe(),
+  triggerRake: () => ui.triggerRake(), triggerHint: () => ui.triggerHint(),
 };
 
 if (shot) {

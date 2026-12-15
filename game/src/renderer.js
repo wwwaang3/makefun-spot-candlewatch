@@ -1,20 +1,25 @@
-// Dual-plate oil canvas renderer: cached plates, synced ambient flicker/motes, 2.5x Loupe + Mirror, Raking Beam & Markers
+// Dual-plate renderer: 2x oversampled backing buffers for razor-sharp 2.5x Loupe,
+// synced ambient flicker/motes, soft multi-stop Raking Beam, Golden Markers & Wax Misses.
 import { CANVAS_W, CANVAS_H, X, Y, glowHalo, lightShaft } from './paint-kit.js';
+
+const HI = 2;
 
 export function createDualRenderer(canvasLeft, canvasRight) {
   canvasLeft.width = canvasRight.width = CANVAS_W;
   canvasLeft.height = canvasRight.height = CANVAS_H;
   const ctxL = canvasLeft.getContext('2d'), ctxR = canvasRight.getContext('2d');
-  const mkBuf = () => { const c = document.createElement('canvas'); c.width = CANVAS_W; c.height = CANVAS_H; return c; };
-  const cacheL = mkBuf(), cacheR = mkBuf(), scratch = mkBuf();
+  const mkBuf = (s = 1) => { const c = document.createElement('canvas'); c.width = CANVAS_W * s; c.height = CANVAS_H * s; return c; };
+  const cacheL = mkBuf(HI), cacheR = mkBuf(HI), scratch = mkBuf(HI);
   const cctxL = cacheL.getContext('2d'), cctxR = cacheR.getContext('2d'), sctx = scratch.getContext('2d');
   let cachedHourId = -1;
 
   function ensureHourBaked(hour) {
     if (cachedHourId === hour.id) return;
     cachedHourId = hour.id;
-    cctxL.clearRect(0, 0, CANVAS_W, CANVAS_H); cctxR.clearRect(0, 0, CANVAS_W, CANVAS_H);
-    hour.draw(cctxL, () => false); hour.draw(cctxR, () => true);
+    for (const [ctx, isAlt] of [[cctxL, false], [cctxR, true]]) {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, CANVAS_W * HI, CANVAS_H * HI);
+      ctx.scale(HI, HI); hour.draw(ctx, () => isAlt); ctx.restore();
+    }
   }
 
   function drawAmbientLayer(ctx, hour, t, warmth) {
@@ -47,10 +52,16 @@ export function createDualRenderer(canvasLeft, canvasRight) {
 
   function drawRakingBeam(ctx, timer) {
     if (timer <= 0) return;
-    const sweepX = X(0.12 + ((4.5 - timer) / 4.5) * 0.76);
-    lightShaft(ctx, sweepX - 70, 0, sweepX + 120, CANVAS_H, 120, 220, 'rgba(255,224,134,0.72)', 0.28);
-    ctx.save(); ctx.strokeStyle = 'rgba(255,234,168,0.45)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(sweepX - 10, 0); ctx.lineTo(sweepX + 85, CANVAS_H); ctx.stroke(); ctx.restore();
+    const sweepX = X(0.14 + ((4.5 - timer) / 4.5) * 0.72);
+    lightShaft(ctx, sweepX - 75, 0, sweepX + 135, CANVAS_H, 165, 290, 'rgba(255,212,118,0.42)', 0.16);
+    lightShaft(ctx, sweepX - 42, 0, sweepX + 108, CANVAS_H, 76, 155, 'rgba(255,236,166,0.58)', 0.22);
+    ctx.save();
+    for (let i = 0; i < 12; i++) {
+      const p = (i + 0.5) / 12, mx = sweepX - 45 + p * 155 + ((i * 23) % 34) - 17, my = p * (CANVAS_H - 40) + 20;
+      ctx.fillStyle = 'rgba(255,244,200,0.42)';
+      ctx.beginPath(); ctx.arc(mx, my, 1.2 + (i % 3) * 0.7, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawMarkers(ctx, hour, gs, panelName) {
@@ -105,7 +116,7 @@ export function createDualRenderer(canvasLeft, canvasRight) {
     }
   }
 
-  function drawLoupeAndMirror(ctx, src, gs, isHovered) {
+  function drawLoupeAndMirror(ctx, hiSrc, gs, isHovered) {
     if (!gs.pointer.inside) return;
     const lx = X(gs.pointer.x), ly = Y(gs.pointer.y);
     if (isHovered && gs.loupeOn) {
@@ -114,9 +125,9 @@ export function createDualRenderer(canvasLeft, canvasRight) {
       ctx.save();
       ctx.fillStyle = 'rgba(24,15,10,0.45)'; ctx.beginPath(); ctx.arc(lx + 4, ly + 6, r + 6, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2); ctx.clip();
-      ctx.drawImage(src, sx, sy, sw, sw, lx - r, ly - r, r * 2, r * 2);
+      ctx.drawImage(hiSrc, sx * HI, sy * HI, sw * HI, sw * HI, lx - r, ly - r, r * 2, r * 2);
       const lg = ctx.createRadialGradient(lx - r * 0.35, ly - r * 0.35, 4, lx, ly, r);
-      lg.addColorStop(0, 'rgba(255,248,224,0.24)'); lg.addColorStop(0.55, 'rgba(255,240,200,0.04)'); lg.addColorStop(1, 'rgba(42,28,16,0.28)');
+      lg.addColorStop(0, 'rgba(255,248,224,0.20)'); lg.addColorStop(0.55, 'rgba(255,240,200,0.03)'); lg.addColorStop(1, 'rgba(42,28,16,0.24)');
       ctx.fillStyle = lg; ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
       ctx.strokeStyle = 'rgba(245,214,134,0.65)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(lx - 12, ly); ctx.lineTo(lx + 12, ly); ctx.moveTo(lx, ly - 12); ctx.lineTo(lx, ly + 12); ctx.stroke();
@@ -151,10 +162,16 @@ export function createDualRenderer(canvasLeft, canvasRight) {
 
   function renderPanel(ctx, baseCanvas, hour, game, panelName, isHovered) {
     const gs = game.state;
-    sctx.clearRect(0, 0, CANVAS_W, CANVAS_H); sctx.drawImage(baseCanvas, 0, 0);
+    sctx.save(); sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, CANVAS_W * HI, CANVAS_H * HI);
+    sctx.drawImage(baseCanvas, 0, 0);
+    sctx.scale(HI, HI);
     drawAmbientLayer(sctx, hour, gs.elapsed, game.warmthStage());
     drawRakingBeam(sctx, gs.rakingTimer); drawMarkers(sctx, hour, gs, panelName);
-    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H); ctx.drawImage(scratch, 0, 0);
+    sctx.restore();
+
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.drawImage(scratch, 0, 0, CANVAS_W * HI, CANVAS_H * HI, 0, 0, CANVAS_W, CANVAS_H);
     if (isHovered && gs.loupeOn && gs.pointer.inside) drawLoupeAndMirror(ctx, scratch, gs, true);
     else if (!isHovered && gs.pointer.inside && !(panelName === 'left' && gs.curtainClosed)) drawLoupeAndMirror(ctx, scratch, gs, false);
   }
@@ -167,7 +184,7 @@ export function createDualRenderer(canvasLeft, canvasRight) {
   }
 
   function measureAllDiffPixels(hour) {
-    const cA = mkBuf(), cB = mkBuf(), gA = cA.getContext('2d'), gB = cB.getContext('2d');
+    const cA = mkBuf(1), cB = mkBuf(1), gA = cA.getContext('2d'), gB = cB.getContext('2d');
     hour.draw(gA, () => false); hour.draw(gB, () => true);
     const dA = gA.getImageData(0, 0, CANVAS_W, CANVAS_H).data, dB = gB.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
     return hour.diffs.map((d) => {

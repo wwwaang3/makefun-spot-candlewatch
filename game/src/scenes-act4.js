@@ -149,9 +149,11 @@ function drawBotanicalGlasshouse(ctx, alt) {
 function drawMidnightBelfry(ctx, alt) {
   paintStoneMasonry(ctx, 0, 0, CANVAS_W, Y(0.74), 8, 7, '#342c2a', '#26201f');
   fillRectGrad(ctx, X(0.36), Y(0.04), X(0.28), Y(0.16), [[0, '#101830'], [1, '#24355a']]);
+  lightShaft(ctx, X(0.50), Y(0.16), X(0.34), Y(0.76), 140, 290, 'rgba(154,188,244,0.34)', 0.16);
   paintMoon(ctx, alt(2) ? X(0.45) : X(0.55), Y(0.105), 14, 'rgba(220,236,255,0.45)', alt(2) ? 'crescent' : 'full');
 
   fillRectGrad(ctx, X(0.75), Y(0.09), 96, 108, [[0, '#121d38'], [1, '#25395c']]);
+  lightShaft(ctx, X(0.82), Y(0.22), X(0.64), Y(0.75), 95, 210, 'rgba(154,188,244,0.28)', 0.14);
   const bc = alt(3) ? '#4ee8a2' : '#ffd264';
   glowHalo(ctx, X(0.82), Y(0.17), 34, bc, 'rgba(244,196,96,0.16)', 0.85);
   box(ctx, .81, .18, .018, .08, '#4e5466'); circ(ctx, .82, .17, 7, bc);
@@ -161,7 +163,9 @@ function drawMidnightBelfry(ctx, alt) {
   circ(ctx, .162, .125, 3.4, ec); circ(ctx, .178, .125, 3.4, ec);
 
   ctx.save(); ctx.translate(X(0.29), Y(0.24)); if (alt(4)) ctx.rotate(-0.28);
-  ctx.fillStyle = '#c49844'; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.lineTo(26, 44); ctx.lineTo(-26, 44); ctx.closePath(); ctx.fill();
+  const bGr = ctx.createLinearGradient(-24, 0, 24, 0);
+  bGr.addColorStop(0, '#785426'); bGr.addColorStop(0.4, '#e6b85e'); bGr.addColorStop(1, '#583c19');
+  ctx.fillStyle = bGr; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.lineTo(26, 44); ctx.lineTo(-26, 44); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#3a2614'; ctx.beginPath(); ctx.arc(0, 46, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
   poly(ctx, [[.73,.25],[.77,.25],[.79,.35],[.71,.35]], '#a87d36');
@@ -200,6 +204,7 @@ function drawMidnightBelfry(ctx, alt) {
   paintBrassGear(ctx, X(0.30), Y(0.64), 18, 8, '#f0ca6c', '#84591c', 0.5);
   if (alt(11)) paintBrassGear(ctx, X(0.26), Y(0.62), 14, 8, '#f7d882', '#946622', 0.2);
 
+  glowHalo(ctx, X(0.70), Y(0.69), 92, 'rgba(255,204,104,0.32)', 'rgba(232,140,48,0.08)', 0.9);
   paintLantern(ctx, X(0.70), Y(0.66), 26, 36, alt(12) ? '#84d8ff' : '#ffbe4e', '#69471c', true);
   circ(ctx, .18, .84, 17, '#c8683a'); line(ctx, .18, .825, alt(13) ? .13 : .23, .79, '#df8a54', 4);
   paintBook(ctx, X(0.36), Y(0.78), 86, 56, '#efe2c4', '#b89448', -0.02);

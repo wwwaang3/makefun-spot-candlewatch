@@ -11,6 +11,11 @@ function drawOrientExpress(ctx, alt) {
   for (let i = 0; i < 18; i++) circ(ctx, ((i * 97 + 29) % 720 + 20) / CANVAS_W, ((i * 43 + 21) % 190 + 40) / CANVAS_H, 1.4, 'rgba(242,246,255,0.65)');
   poly(ctx, [[.05,.54],[.18,.30],[.31,.45],[.43,.28],[.56,.54],[.68,.27],[.81,.43],[.95,.32],[.95,.54]], '#2d3f61');
   for (const [px, py] of [[.18,.30],[.43,.28],[.68,.27],[.92,.34]]) poly(ctx, [[px,py],[px-.04,py+.07],[px,py+.055],[px+.04,py+.07]], '#dce6f5');
+  for (let p = 0; p < 18; p++) {
+    const tx = .07 + p * .05;
+    poly(ctx, [[tx,.53],[tx+.018,.44+(p%3)*.022],[tx+.036,.53]], p % 2 ? '#1c2b3c' : '#24374a');
+    poly(ctx, [[tx+.01,.47+(p%3)*.022],[tx+.018,.44+(p%3)*.022],[tx+.026,.47+(p%3)*.022]], 'rgba(220,232,248,0.6)');
+  }
   paintMoon(ctx, X(0.30), Y(0.25), 16, 'rgba(220,236,255,0.48)', alt(3) ? 'full' : 'crescent');
 
   box(ctx, .70, .34, .042, .038, '#2b201b'); poly(ctx, [[.695,.34],[.72,.305],[.75,.34]], '#2b201b');
@@ -27,8 +32,16 @@ function drawOrientExpress(ctx, alt) {
   ctx.fill('evenodd'); ctx.restore();
 
   paintWoodBeam(ctx, 0, 0, CANVAS_W, Y(0.11), '#2c160e', '#522c1b', '#754229');
-  box(ctx, .08, .15, .37, .37, null, '#c89b44', 3); box(ctx, .55, .15, .37, .37, null, '#c89b44', 3);
-  for (const dx of [.08, .41, .55, .88]) fillRectGrad(ctx, X(dx), Y(0.15), X(0.04), Y(0.37), [[0, '#781825'], [1, '#440c14']], true);
+  for (const sx of [0.08, 0.55]) {
+    box(ctx, sx, .15, .37, .37, null, '#c89b44', 3.2);
+    ctx.strokeStyle = '#e5bc5e'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(sx), Y(0.24)); ctx.quadraticCurveTo(X(sx + .185), Y(0.13), X(sx + .37), Y(0.24)); ctx.stroke();
+    line(ctx, sx, .25, sx + .37, .25, '#8c5a24', 2);
+  }
+  for (const dx of [.08, .41, .55, .88]) {
+    fillRectGrad(ctx, X(dx), Y(0.15), X(0.04), Y(0.37), [[0, '#781825'], [0.5, '#961f2f'], [1, '#440c14']], true);
+    box(ctx, dx, .36, .04, .012, '#d9ac4c');
+  }
 
   const gc = alt(1) ? '#5ed49b' : '#ffedc2';
   glowHalo(ctx, X(0.50), Y(0.08), 54, gc, 'rgba(244,190,94,0.2)', 0.8);
@@ -46,20 +59,32 @@ function drawOrientExpress(ctx, alt) {
   circ(ctx, .50, .28, 8, tc); poly(ctx, [[.49,.295],[.51,.295],[.518,.39],[.482,.39]], tc);
 
   fillRectGrad(ctx, 0, Y(0.52), CANVAS_W, Y(0.48), [[0, '#361b12'], [1, '#1d0f0a']]);
-  fillRectGrad(ctx, 0, Y(0.54), X(0.20), Y(0.46), [[0, '#781d2b'], [1, '#420d16']]);
-  fillRectGrad(ctx, X(0.80), Y(0.54), X(0.20), Y(0.46), [[0, '#781d2b'], [1, '#420d16']]);
-  box(ctx, .05, .75, .12, .13, '#f2e7cf');
-  txt(ctx, alt(12) ? '❖' : '⚜', .11, .835, alt(12) ? '#98aec4' : '#cfa048', 'bold 20px Georgia, serif');
+  fillRectGrad(ctx, 0, Y(0.54), X(0.14), Y(0.46), [[0, '#781d2b'], [1, '#420d16']]);
+  fillRectGrad(ctx, X(0.86), Y(0.54), X(0.14), Y(0.46), [[0, '#781d2b'], [1, '#420d16']]);
+  box(ctx, 0, .54, .14, .46, null, '#63371e', 3);
+  box(ctx, .025, .67, .09, .18, '#f0e4ca', '#c89b44', 1.4, 6);
+  txt(ctx, alt(12) ? '❖' : '⚜', .07, .78, alt(12) ? '#88a2bc' : '#cfa048', 'bold 22px Georgia, serif');
 
-  fillRectGrad(ctx, X(0.12), Y(0.57), X(0.34), Y(0.34), [[0, '#f5efe2'], [1, '#c8b89e']]);
-  fillRectGrad(ctx, X(0.54), Y(0.57), X(0.34), Y(0.34), [[0, '#f5efe2'], [1, '#c8b89e']]);
-  box(ctx, .12, .57, .34, .035, 'rgba(148,34,46,0.22)'); box(ctx, .54, .57, .34, .035, 'rgba(148,34,46,0.22)');
-  for (const fx of [.18, .28, .41, .59, .71, .84]) line(ctx, fx, .58, fx, .90, 'rgba(142,126,104,0.24)', 1.5);
-  ell(ctx, .26, .74, 24, 9, '#ebe3d0', 0, '#cfa048', 1.2); ell(ctx, .71, .74, 24, 9, '#ebe3d0', 0, '#cfa048', 1.2);
+  for (const [tx, tw] of [[.12, .34], [.54, .34]]) {
+    softShadow(ctx, X(tx + tw * 0.5), Y(0.92), X(tw * 0.48), 16, 0.45);
+    fillRectGrad(ctx, X(tx), Y(0.57), X(tw), Y(0.34), [[0, '#f7f0e2'], [0.65, '#e8dcc4'], [1, '#b8a58a']]);
+    for (let f = 0; f < 5; f++) fillRectGrad(ctx, X(tx + .02 + f * .068), Y(0.79), X(0.032), Y(0.12), [[0, 'rgba(130,108,82,0.12)'], [1, 'rgba(72,54,36,0.28)']], true);
+    fillRectGrad(ctx, X(tx), Y(0.57), X(tw), Y(0.045), [[0, '#8e1c2b'], [1, '#63111c']]);
+    line(ctx, tx, .615, tx + tw, .615, '#e5bd5e', 1.8);
+  }
+  for (const px of [.25, .71]) {
+    circ(ctx, px, .74, 24, '#dce2e8', '#98a2ae', 1.8);
+    circ(ctx, px, .74, 15, '#f6efe0', '#cfa048', 1.2);
+    line(ctx, px - .042, .715, px - .042, .765, '#c8d0da', 2.2);
+    line(ctx, px + .042, .715, px + .042, .765, '#c8d0da', 2.2);
+    poly(ctx, [[px-.015,.79],[px+.015,.79],[px,.83]], '#ebe2cc', '#c8b48e', 1);
+  }
 
-  glowHalo(ctx, X(0.21), Y(0.53), 68, '#ffe099', 'rgba(232,140,56,0.16)', 0.8);
+  glowHalo(ctx, X(0.24), Y(0.60), 96, 'rgba(255,212,126,0.34)', 'rgba(232,140,56,0.08)', 0.9);
   box(ctx, .205, .54, .01, .07, '#c89b44'); box(ctx, .19, .61, .036, .012, '#c89b44');
-  poly(ctx, [[.18,.55],[.195,.495],[.225,.495],[.24,.55]], alt(7) ? '#f0b854' : '#d86c7a');
+  poly(ctx, [[.176,.55],[.195,.49],[.225,.49],[.244,.55]], alt(7) ? '#f0b854' : '#d86c7a', '#e6bd5e', 1.5);
+  for (let r = -1; r <= 1; r++) line(ctx, .21 + r * .008, .493, .21 + r * .014, .548, 'rgba(92,34,26,0.3)', 1.2);
+  line(ctx, .176, .553, .244, .553, '#f3cc6c', 2.2);
 
   softShadow(ctx, X(0.36), Y(0.69), 34, 9, 0.3); ell(ctx, .36, .68, 32, 9, '#cfd6de');
   if (alt(8)) { ell(ctx, .36, .675, 18, 7, '#e29e3b'); ctx.fillStyle = '#dce2ea'; ctx.beginPath(); ctx.arc(X(0.36), Y(0.615), 24, Math.PI, 0); ctx.fill(); }
@@ -77,10 +102,18 @@ function drawOrientExpress(ctx, alt) {
   txt(ctx, alt(10) ? 'EXPRESS' : 'DINNER', .789, .621, '#fff5df', 'bold 8.5px Georgia, serif');
   for (let ln = 0; ln < 3; ln++) line(ctx, .756, .648 + ln * .014, .822, .648 + ln * .014, 'rgba(92,66,44,0.45)', 1.3);
 
-  softShadow(ctx, X(0.49), Y(0.73), 20, 7, 0.35);
-  ctx.strokeStyle = '#e4b756'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0.46), Y(0.74)); ctx.quadraticCurveTo(X(0.49), Y(0.78), X(0.52), Y(0.74)); ctx.stroke();
-  circ(ctx, .49, .715, 14, '#dfb04e');
-  if (alt(11)) { circ(ctx, .49, .715, 10, '#f8f0dc'); line(ctx, .49, .715, .498, .707, '#382516', 1.8); }
+  softShadow(ctx, X(0.49), Y(0.73), 22, 8, 0.38);
+  ctx.strokeStyle = '#e4b756'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0.46), Y(0.74)); ctx.quadraticCurveTo(X(0.49), Y(0.785), X(0.52), Y(0.74)); ctx.stroke();
+  circ(ctx, .49, .685, 4, null, '#e5bc5e', 1.8); box(ctx, .486, .69, .008, .008, '#cfa048');
+  circ(ctx, .49, .718, 16, '#dfb04e', '#7d5418', 1.6);
+  if (alt(11)) {
+    circ(ctx, .49, .718, 12, '#faf2df', '#b88c38', 1);
+    for (let t = 0; t < 12; t++) { const a = (t / 12) * Math.PI * 2; line(ctx, .49 + Math.cos(a) * .011, .718 + Math.sin(a) * .012, .49 + Math.cos(a) * .014, .718 + Math.sin(a) * .015, '#422c18', 1); }
+    line(ctx, .49, .718, .498, .707, '#2c1e14', 1.8); line(ctx, .49, .718, .484, .715, '#2c1e14', 2);
+  } else {
+    circ(ctx, .49, .718, 11, null, '#9c7224', 1.2);
+    txt(ctx, '★', .49, .723, '#7d561a', '10px Georgia, serif');
+  }
   finishOilPlate(ctx, 0.32);
 }
 
@@ -218,7 +251,7 @@ export const ACT2_HOURS = [
       { id: 9, x: 0.63, y: 0.60, r: 0.05, label: 'Wine Goblets', note: 'Claret red → Gold vintage', hint: 'Check crystal wine glasses on right table.' },
       { id: 10, x: 0.79, y: 0.65, r: 0.05, label: 'Printed Menu', note: 'DINNER → EXPRESS header', hint: 'Read printed menu card on right table.' },
       { id: 11, x: 0.49, y: 0.72, r: 0.048, label: 'Pocket Watch', note: 'Closed case → Open dial', hint: 'Inspect gold pocket watch between tables.' },
-      { id: 12, x: 0.11, y: 0.82, r: 0.052, label: 'Seat Crest', note: 'Gold fleur → Silver crest', hint: 'Look at crest on left burgundy velvet seat.' },
+      { id: 12, x: 0.08, y: 0.78, r: 0.052, label: 'Seat Crest', note: 'Gold fleur → Silver crest', hint: 'Look at crest on left burgundy velvet seat.' },
     ],
     draw: drawOrientExpress,
   },

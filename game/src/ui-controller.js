@@ -28,7 +28,7 @@ export function createUIController(game, renderer, audio) {
     el('certRankTag').textContent = `AUTHENTICATED · ${gs.starsEarned}-STAR WATCHKEEPER`;
     el('certStars').textContent = '★'.repeat(gs.starsEarned) + '☆'.repeat(3 - gs.starsEarned);
     el('certHourTitle').textContent = `${hour.act.split(' · ')[0]} · Hour ${hour.id + 1} — ${hour.title}`;
-    const stats = [['SCORE', gs.score.toLocaleString()], ['ACCURACY', `${acc}%`], ['TIME LEFT', fmtTime(gs.timeLeft, MODES[gs.mode].untimed)], ['SEALS ★', `${game.sealsCount()}/${total}`], ['MAX STREAK', `×${gs.maxStreak}`]];
+    const stats = [['SCORE', gs.score.toLocaleString()], ['ACCURACY', `${acc}%`], ['TIME LEFT', fmtTime(gs.timeLeft, MODES[gs.mode].untimed)], ['SEALS ★', `${game.sealsCount()}/${total}`], ['MAX STREAK', `×${Math.min(6, gs.maxStreak)} (${gs.maxStreak} HITS)`]];
     el('certStats').innerHTML = stats.map(([k, v]) => `<div class="cert-stat"><span class="cert-stat-k">${k}</span><span class="cert-stat-v">${v}</span></div>`).join('');
     el('certLedger').innerHTML = hour.diffs.map((d, i) => `<div class="ledger-row ${gs.seals[i] ? 'sealed' : ''}"><span class="ledger-num">#${d.id}${gs.seals[i] ? '★' : ''}</span><span class="ledger-note">${d.label} · ${d.note}</span></div>`).join('');
   }

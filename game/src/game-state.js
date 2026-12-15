@@ -47,15 +47,15 @@ export function createGameState(initialHour = 0, initialMode = 'campaign') {
     state.hourIndex = Math.max(0, Math.min(HOURS_CATALOG.length - 1, hourIdx));
     state.mode = MODES[modeId] ? modeId : 'campaign';
     const hour = currentHour(), m = MODES[state.mode], n = hour.diffs.length;
-    state.found = new Array(n).fill(false); state.seals = new Array(n).fill(false);
-    state.foundOrder = []; state.misses = []; state.missCount = 0;
-    state.score = 0; state.streak = 0; state.maxStreak = 0;
-    state.maxTime = m.untimed ? 999 : (m.fixedTime ?? hour.timeBudget);
-    state.timeLeft = state.maxTime; state.curtainClosed = false;
-    state.rakingCharges = m.rakes; state.rakingTimer = 0;
-    state.hintCharges = m.hints; state.hintTarget = -1; state.hintTimer = 0;
-    state.paused = false; state.completed = false; state.failed = false; state.starsEarned = 0;
-    state.banner = `Inspect both plates for ${n} differences. Drop Velvet Curtain [E] for 2× Gold Seal bonus.`;
+    Object.assign(state, {
+      found: new Array(n).fill(false), seals: new Array(n).fill(false), foundOrder: [], misses: [],
+      missCount: 0, score: 0, streak: 0, maxStreak: 0,
+      maxTime: m.untimed ? 999 : (m.fixedTime ?? hour.timeBudget),
+      timeLeft: m.untimed ? 999 : (m.fixedTime ?? hour.timeBudget),
+      curtainClosed: false, rakingCharges: m.rakes, rakingTimer: 0, hintCharges: m.hints,
+      hintTarget: -1, hintTimer: 0, paused: false, completed: false, failed: false, starsEarned: 0,
+      banner: `Inspect both plates for ${n} differences. Drop Velvet Curtain [E] for 2× Gold Seal bonus.`,
+    });
   }
 
   function warmthStage() {
