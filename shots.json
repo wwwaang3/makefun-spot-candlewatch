@@ -1,0 +1,6 @@
+[
+  { "name": "01-cover-canal-bookbinder-loupe.jpg", "query": "?shot=cover&hour=0&seed=1" },
+  { "name": "02-orient-express-memory-curtain.jpg", "query": "?shot=curtain&hour=3&seed=2" },
+  { "name": "03-bazaar-lanterns-raking-miss.jpg", "query": "?shot=raking&hour=6&seed=3" },
+  { "name": "04-authenticated-watchkeeper-ledger.jpg", "query": "?shot=ledger&hour=11&seed=4" }
+]

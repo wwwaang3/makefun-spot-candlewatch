@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CANDLEWATCH — Oil Painting Spot the Difference</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app" class="app-shell">
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <div class="brand-crest">
+        <span class="candle-emblem" aria-hidden="true"></span>
+        <span class="brand-title">CANDLEWATCH</span>
+      </div>
+      <div class="hour-badge" id="hourBadge">ACT I · 1/12 · Canal Bookbinder's Terrace</div>
+      <div class="mode-pill" id="modePill">CAMPAIGN</div>
+    </div>
+
+    <div class="telemetry-cluster">
+      <div class="fuse-wrap" title="Wax Candle Fuse (Atmosphere shifts Dusk -> Amber -> Midnight)">
+        <span class="fuse-label" id="warmthLabel">DUSK</span>
+        <div class="fuse-track"><div class="fuse-fill" id="fuseFill"></div></div>
+        <span class="fuse-timer" id="timerDisplay">02:30</span>
+      </div>
+      <div class="stat-pill remain-pill" id="remainPill">10 LEFT · 0/10</div>
+      <div class="stat-pill score-pill" id="scorePill">0 PTS · ×1</div>
+      <div class="stat-pill seal-pill" id="sealPill">★ 0</div>
+    </div>
+
+    <nav class="tool-cluster" aria-label="Inspector Tools">
+      <button type="button" class="tool-btn" id="btnCurtain" data-key="E" title="Toggle Memory Seal Velvet Curtain (2x Gold Seal Bonus) [E]">[E] Curtain</button>
+      <button type="button" class="tool-btn active" id="btnLoupe" data-key="M" title="Toggle 2.5x Brass Loupe & Mirror Reticle [M]">[M] Loupe</button>
+      <button type="button" class="tool-btn" id="btnRake" data-key="V" title="Raking-Light Conservation Beam [V]">[V] Rake(2)</button>
+      <button type="button" class="tool-btn" id="btnHint" data-key="H" title="Lantern Clue Spotlight [H]">[H] Hint(3)</button>
+      <button type="button" class="tool-btn" id="btnGallery" data-key="C" title="All 12 Hours & Play Modes [C]">[C] 12H</button>
+      <button type="button" class="tool-btn icon-only" id="btnPause" data-key="P" title="Pause [P]">[P]</button>
+      <button type="button" class="tool-btn icon-only" id="btnReset" data-key="R" title="Replay Hour [R]">[R]</button>
+      <button type="button" class="tool-btn icon-only" id="btnSound" data-key="S" title="Sound Toggle [S]">[S]</button>
+    </nav>
+  </header>
+
+  <main class="gallery-stage">
+    <section class="plate-frame" id="frameLeft" aria-label="Original Archive Painting">
+      <div class="frame-header">
+        <span class="plate-tag">ORIGINAL ARCHIVE</span>
+        <span class="plate-sub" id="leftSubTag">OIL ON LINEN · PLATE A</span>
+      </div>
+      <div class="canvas-well">
+        <canvas id="canvasLeft" width="700" height="644"></canvas>
+        <div id="velvetCurtain" class="velvet-curtain hidden" role="button" tabindex="0" aria-label="Memory Seal Velvet Curtain active, click or press E to lift">
+          <div class="curtain-valance"></div>
+          <div class="curtain-crest">
+            <div class="crest-stars">★ ★ ★</div>
+            <div class="crest-title">MEMORY SEAL ACTIVE</div>
+            <div class="crest-bonus">2× BONUS · GOLD ★ STAMP</div>
+            <div class="crest-hint">SPOT ON RIGHT PLATE · LIFT [E]</div>
+          </div>
+          <div class="curtain-fringe"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="center-spine" aria-hidden="true">
+      <div class="spine-rule"></div>
+      <div class="vs-medallion">VS</div>
+      <div class="mirror-badge" id="mirrorBadge">MIRROR</div>
+      <div class="spine-rule"></div>
+    </div>
+
+    <section class="plate-frame" id="frameRight" aria-label="Night Alteration Painting">
+      <div class="frame-header">
+        <span class="plate-tag">NIGHT ALTERATION</span>
+        <span class="plate-sub" id="rightSubTag">INSPECT &amp; MARK · PLATE B</span>
+      </div>
+      <div class="canvas-well">
+        <canvas id="canvasRight" width="700" height="644"></canvas>
+
+        <div id="pauseOverlay" class="pause-card hidden">
+          <div class="pause-title">WATCH PAUSED</div>
+          <p class="pause-note">Archive plates veiled while candle burns low.</p>
+          <button type="button" class="gold-cta" id="btnResume">RESUME WATCH [P]</button>
+        </div>
+
+        <div id="certificatePanel" class="certificate-panel hidden" role="dialog" aria-label="Watchkeeper Certificate">
+          <div class="cert-header">
+            <div class="cert-rank-tag" id="certRankTag">AUTHENTICATED · 3-STAR WATCHKEEPER</div>
+            <div class="cert-stars" id="certStars">★★★</div>
+          </div>
+          <div class="cert-title" id="certHourTitle">Hour I — Canal Bookbinder's Terrace</div>
+          <div class="cert-stats" id="certStats"></div>
+          <div class="cert-ledger-head">AUTHENTICATED ALTERATION LEDGER</div>
+          <div class="cert-ledger" id="certLedger"></div>
+          <div class="cert-actions">
+            <button type="button" class="gold-cta" id="btnCertNext">NEXT HOUR [N]</button>
+            <button type="button" class="slate-cta" id="btnCertReplay">REPLAY [R]</button>
+            <button type="button" class="slate-cta" id="btnCertGallery">ALL 12 HOURS [C]</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="evidence-dock">
+    <div class="evidence-meta">
+      <span class="evidence-heading">EVIDENCE LOG</span>
+      <span class="banner-msg" id="bannerMsg">Inspect both oil plates side by side. Drop Velvet Curtain [E] for 2× Gold Seal bonus.</span>
+    </div>
+    <div class="evidence-grid" id="evidenceGrid" data-cols="5"></div>
+  </footer>
+
+  <div id="galleryModal" class="gallery-modal hidden" role="dialog" aria-label="All 12 Hours and Play Modes">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">CANDLEWATCH ARCHIVE · 12 PAINTED HOURS</h2>
+          <p class="modal-sub">4 Acts · 156 Semantic Alterations (10 / 12 / 14 / 16 per Act)</p>
+        </div>
+        <button type="button" class="tool-btn" id="btnCloseGallery">[C / Esc] Close</button>
+      </div>
+      <div class="mode-strip" id="modeStrip">
+        <button type="button" class="mode-btn active" data-mode="campaign">Campaign (12 Hours)</button>
+        <button type="button" class="mode-btn" data-mode="daily">Daily Watch</button>
+        <button type="button" class="mode-btn" data-mode="blitz">Midnight Blitz 90s</button>
+        <button type="button" class="mode-btn" data-mode="zen">Zen Gallery</button>
+      </div>
+      <div class="hours-grid" id="hoursGrid"></div>
+    </div>
+  </div>
+</div>
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
